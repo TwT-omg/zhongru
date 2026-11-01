@@ -1,0 +1,22 @@
+{
+  "app_title": "ZhongRu",
+  "app_subtitle": "Putonghua Speech Corrector",
+  "nav_practice": "Practice",
+  "nav_settings": "Settings",
+  "target_phrase_label": "Target Phrase",
+  "btn_record_start": "Tap to Record",
+  "btn_record_stop": "Stop & Analyze",
+  "status_analyzing": "Analyzing phonetics and tones...",
+  "score_label": "Accuracy",
+  "tone_feedback": "Tone Analysis",
+  "phoneme_feedback": "Initials & Finals",
+  "articulation_tip": "Articulation Advice",
+  "settings_language": "Interface Language",
+  "settings_theme": "Appearance",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "settings_api_key": "DeepSeek API Key",
+  "settings_api_hint": "Enter your sk-...",
+  "btn_save": "Save",
+  "msg_saved": "Settings saved"
+}

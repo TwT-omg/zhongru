@@ -1,0 +1,26 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Flet & Flutter build artifacts
+build/
+.flet/
+flutter-sdk/
+
+# Local runtime state & secrets (never commit API keys)
+.env
+zhongru_settings.json
+.zhongru/
+
+# OS & IDE metadata
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

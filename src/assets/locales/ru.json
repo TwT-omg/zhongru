@@ -1,0 +1,22 @@
+{
+  "app_title": "ZhongRu",
+  "app_subtitle": "Корректор произношения путунхуа",
+  "nav_practice": "Практика",
+  "nav_settings": "Настройки",
+  "target_phrase_label": "Целевая фраза",
+  "btn_record_start": "Нажать для записи",
+  "btn_record_stop": "Остановить и проверить",
+  "status_analyzing": "Анализ фонетики и тонов...",
+  "score_label": "Точность",
+  "tone_feedback": "Разбор тонов",
+  "phoneme_feedback": "Инициали и финали",
+  "articulation_tip": "Совет по артикуляции",
+  "settings_language": "Язык интерфейса",
+  "settings_theme": "Тема оформления",
+  "theme_light": "Светлая",
+  "theme_dark": "Темная",
+  "settings_api_key": "Ключ DeepSeek API",
+  "settings_api_hint": "Введите ваш sk-...",
+  "btn_save": "Сохранить",
+  "msg_saved": "Настройки сохранены"
+}

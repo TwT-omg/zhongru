@@ -1,0 +1,30 @@
+[project]
+name = "zhongru"
+version = "0.1.0"
+description = "ZhongRu - AI-powered Mandarin Chinese pronunciation and tone tutor"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Georgiy Karnaukhov" }
+]
+dependencies = [
+    "flet>=0.24.0",
+    "flet-audio-recorder>=0.1.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.8.0",
+    "pypinyin>=0.51.0",
+    "SpeechRecognition>=3.10.0",
+]
+
+[tool.flet]
+org = "com.zhongru"
+product = "ZhongRu"
+company = "ZhongRu OpenSource"
+copyright = "Copyright (C) 2026"
+
+[tool.flet.app]
+path = "src"
+
+[tool.flet.android.permission]
+"android.permission.RECORD_AUDIO" = true
+"android.permission.INTERNET" = true

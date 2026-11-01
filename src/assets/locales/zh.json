@@ -1,0 +1,22 @@
+{
+  "app_title": "中俄语伴 (ZhongRu)",
+  "app_subtitle": "普通话发音与声调纠正器",
+  "nav_practice": "发音练习",
+  "nav_settings": "设置",
+  "target_phrase_label": "目标句子",
+  "btn_record_start": "点击录音",
+  "btn_record_stop": "停止并分析",
+  "status_analyzing": "正在分析声母、韵母与声调...",
+  "score_label": "准确度",
+  "tone_feedback": "声调分析",
+  "phoneme_feedback": "声母与韵母",
+  "articulation_tip": "发音建议",
+  "settings_language": "界面语言",
+  "settings_theme": "主题外观",
+  "theme_light": "浅色",
+  "theme_dark": "深色",
+  "settings_api_key": "DeepSeek API 密钥",
+  "settings_api_hint": "输入您的 sk-...",
+  "btn_save": "保存",
+  "msg_saved": "设置已保存"
+}
