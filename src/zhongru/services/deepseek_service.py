@@ -7,6 +7,9 @@ from zhongru.models.feedback import PronunciationReport
 from zhongru.services.audio_service import PhoneticComparisonPayload
 
 
+PARSE_ATTEMPTS = 2
+
+
 class DeepSeekServiceError(Exception):
     """Raised when the DeepSeek API request fails or returns malformed data."""
 
@@ -37,7 +40,10 @@ class DeepSeekPronunciationEvaluator:
             "as well as initials (shengmu, e.g., zh/ch/sh vs j/q/x vs z/c/s) and finals (yunmu, e.g., -n vs -ng, u vs ü).\n\n"
             f"IMPORTANT: Write all explanatory text fields ('error_explanation', 'tone_summary', "
             f"'phoneme_summary', 'articulation_advice') strictly in {feedback_lang}.\n\n"
-            "Return ONLY a valid JSON object matching this exact structure:\n"
+            "Return ONLY a valid JSON object matching this exact structure. "
+            "EVERY syllable object MUST contain ALL six keys (hanzi, expected_pinyin, detected_pinyin, "
+            "is_tone_correct, is_phoneme_correct, error_explanation); never omit a key, and use "
+            "true/false (not strings) for the two boolean fields:\n"
             "{\n"
             '  "overall_score": <int 0-100>,\n'
             '  "syllables": [\n'
@@ -94,24 +100,29 @@ class DeepSeekPronunciationEvaluator:
             "temperature": 0.2,
         }
 
-        try:
-            async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS) as client:
-                response = await client.post(
-                    DEEPSEEK_API_URL, headers=headers, json=request_body
+        last_parse_error: Exception | None = None
+        for _attempt in range(PARSE_ATTEMPTS):
+            try:
+                async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS) as client:
+                    response = await client.post(
+                        DEEPSEEK_API_URL, headers=headers, json=request_body
+                    )
+            except httpx.RequestError as exc:
+                raise DeepSeekServiceError(f"Network error while contacting DeepSeek: {exc}") from exc
+
+            if response.status_code != 200:
+                raise DeepSeekServiceError(
+                    f"DeepSeek API returned HTTP {response.status_code}: {response.text}"
                 )
-        except httpx.RequestError as exc:
-            raise DeepSeekServiceError(f"Network error while contacting DeepSeek: {exc}") from exc
 
-        if response.status_code != 200:
-            raise DeepSeekServiceError(
-                f"DeepSeek API returned HTTP {response.status_code}: {response.text}"
-            )
+            try:
+                raw_json = response.json()
+                content_str = raw_json["choices"][0]["message"]["content"]
+                return PronunciationReport.model_validate_json(content_str)
+            except (KeyError, IndexError, ValidationError, json.JSONDecodeError) as exc:
+                # Модель иногда отвечает неполным JSON; второй запрос обычно возвращает корректный.
+                last_parse_error = exc
 
-        try:
-            raw_json = response.json()
-            content_str = raw_json["choices"][0]["message"]["content"]
-            return PronunciationReport.model_validate_json(content_str)
-        except (KeyError, IndexError, ValidationError, json.JSONDecodeError) as exc:
-            raise DeepSeekServiceError(
-                f"Failed to parse DeepSeek response schema: {exc}"
-            ) from exc
+        raise DeepSeekServiceError(
+            f"Failed to parse DeepSeek response schema: {last_parse_error}"
+        ) from last_parse_error
