@@ -1,4 +1,4 @@
-import inspect
+import os
 import tempfile
 from pathlib import Path
 from typing import Callable, Optional
@@ -40,7 +40,10 @@ class PracticeView(ft.Container):
 
         self._is_recording = False
         self._current_phrase: PracticePhrase = DEFAULT_PHRASES[0]
-        self._wav_path = Path(tempfile.gettempdir()) / "zhongru_recording.wav"
+        # На Android нативный рекордер должен писать в папку приложения,
+        # путь к ней Flet передаёт через переменную окружения.
+        storage_dir = os.environ.get("FLET_APP_STORAGE_TEMP") or tempfile.gettempdir()
+        self._wav_path = Path(storage_dir) / "zhongru_recording.wav"
 
         self._recorder = far.AudioRecorder()
         self._attach_recorder()
@@ -198,18 +201,23 @@ class PracticeView(ft.Container):
             shape=ft.RoundedRectangleBorder(radius=14),
         )
 
-    async def _start_Native_recording(self) -> None:
-        start_fn = self._recorder.start_recording
-        if inspect.iscoroutinefunction(start_fn):
-            await start_fn(output_path=str(self._wav_path))
-        else:
-            start_fn(output_path=str(self._wav_path))
+    async def _start_native_recording(self) -> None:
+        if not await self._recorder.has_permission():
+            raise RuntimeError("Microphone permission was not granted.")
+        self._wav_path.parent.mkdir(parents=True, exist_ok=True)
+        started = await self._recorder.start_recording(
+            output_path=str(self._wav_path),
+            configuration=far.AudioRecorderConfiguration(
+                encoder=far.AudioEncoder.WAV,
+                channels=1,
+                sample_rate=16000,
+            ),
+        )
+        if not started:
+            raise RuntimeError("Recorder failed to start.")
 
     async def _stop_native_recording(self) -> Optional[str]:
-        stop_fn = self._recorder.stop_recording
-        if inspect.iscoroutinefunction(stop_fn):
-            return await stop_fn()
-        return stop_fn()
+        return await self._recorder.stop_recording()
 
     async def _toggle_recording(self, e: ft.ControlEvent) -> None:
         target_text = (self._phrase_input.value or "").strip()
@@ -218,7 +226,7 @@ class PracticeView(ft.Container):
 
         if not self._is_recording:
             try:
-                await self._start_Native_recording()
+                await self._start_native_recording()
                 self._is_recording = True
                 self._update_record_button_ui()
                 self._page.update()
